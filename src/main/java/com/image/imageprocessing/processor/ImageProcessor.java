@@ -36,7 +36,10 @@ public class ImageProcessor {
                     @Override
                     public ImageData call(){
                         BufferedImage result = imageFilter.filter(subImage);
-                        return new ImageData(result, finalI *num, finalJ *num, num, num);
+                        ImageData imageData = new ImageData(result, finalI *num, finalJ *num, num, num);
+                        // Add to queue immediately when processing is complete
+                        drawFn.addImageToQueue(imageData);
+                        return imageData;
                     }
                 });
                 futures.add(future);
@@ -45,9 +48,9 @@ public class ImageProcessor {
 
         for (Future<ImageData> future : futures) {
             try {
-                drawFn.addImageToQueue(future.get());
+                future.get();
             } catch (Exception ex) {
-                System.err.println("Not able to push the image into the queue");
+                System.err.println("Error processing image: " + ex.getMessage());
             }
         }
 
